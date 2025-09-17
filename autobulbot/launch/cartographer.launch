@@ -1,0 +1,82 @@
+<!--
+  Copyright 2016 The Cartographer Authors
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<!-- <launch> -->
+  <!-- <arg name="scan_topic" default="/scan" /> -->
+  <!-- <arg name="imu_topic"  default="/imu/data" /> -->
+  <!-- <arg name="odom_topic" default="/odometry/filtered" /> -->
+  
+  <!-- Run Cartographer Node -->
+  <!-- <node name="cartographer_node" pkg="cartographer_ros"
+      type="cartographer_node" args="
+          -configuration_directory
+              $(find autobulbot)/config
+          -configuration_basename husky.lua"
+      output="screen"> -->
+    <!-- <remap from="imu" to="$(arg imu_topic)" /> -->
+    <!-- <remap from="odom" to="$(arg odom_topic)" />
+    <remap from="scan" to="$(arg scan_topic)" />
+  </node> -->
+
+  <!-- <node name="cartographer_occupancy_grid_node" pkg="cartographer_ros"
+      type="cartographer_occupancy_grid_node" args="-resolution 0.05" /> -->
+
+  <!--- Run Move Base -->
+  <!-- <include file="$(find autobulbot)/launch/move_base.launch" /> -->
+
+<!-- </launch> -->
+<launch>
+		<!-- Load robot description and start state publisher-->
+    <!-- <param name="robot_description" textfile="$(find autobulbot)/urdf/bulbot.urdf" /> -->
+    <param name="robot_description" command="$(find xacro)/xacro --inorder $(find autobulbot)/urdf/bulbot.urdf" />
+    <arg name="scan_topic" default="/scan" />
+    <!-- <arg name="imu_topic"  default="/imu/data" /> -->
+    <arg name="odom_topic" default="/odometry/filtered" />
+    <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" />
+		
+		<!-- Start RPLIDAR sensor node which provides LaserScan data  -->
+    <node name="rplidarNode"          pkg="rplidar_ros"  type="rplidarNode" output="screen">
+     <param name="serial_port"         type="string" value="/dev/ttyUSB0"/>
+     <param name="serial_baudrate"     type="int"    value="256000"/>
+     <param name="frame_id"            type="string" value="laser_frame"/>
+     <param name="inverted"            type="bool"   value="false"/>
+     <param name="angle_compensate"    type="bool"   value="true"/>
+     <param name="scan_frequency" type="double" value="16"/>
+
+    </node>
+		
+		<!-- Start Google Cartographer node with custom configuration file-->
+    <!-- <node name="cartographer_node" pkg="cartographer_ros" type="cartographer_node" args="
+          -configuration_directory
+              $(find mapp_bot_pkg)/configuration_files
+          -configuration_basename gbot_lidar_2d.lua" output="screen">
+    </node> -->
+    <node name="cartographer_node" pkg="cartographer_ros"
+      type="cartographer_node" args="
+          -configuration_directory
+              $(find autobulbot)/config
+          -configuration_basename husky.lua"
+      output="screen">
+    <!-- <remap from="imu" to="$(arg imu_topic)" /> -->
+    <remap from="odom" to="$(arg odom_topic)" />
+    <remap from="scan" to="$(arg scan_topic)" />
+  </node>
+
+		<!-- Additional node which converts Cartographer map into ROS occupancy grid map. Not used and can be skipped in this case -->
+    <node name="cartographer_occupancy_grid_node" pkg="cartographer_ros" type="cartographer_occupancy_grid_node" args="-resolution 0.05" />
+    <!-- <include file="$(find autobulbot)/launch/move_base.launch" /> -->
+    
+</launch>

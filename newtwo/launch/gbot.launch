@@ -1,0 +1,23 @@
+<launch>
+		<!-- Load robot description and start state publisher-->
+    <param name="robot_description" command="$(find xacro)/xacro --inorder $(find newtwo)/urdf/head_2d.urdf" />
+    <!-- <node name="rviz" pkg="rviz" type="rviz" args="-d $(find mapp_bot_pkg)/rviz/localization.rviz"/> -->
+    <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" />
+    <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher" output="screen"/>
+    <node pkg="rviz" type="rviz" name="show_rviz" args="-d $(find newtwo)/rviz/new_bot.rviz"/> 
+    <!-- <node pkg="rviz" type="rviz" name="rviz"/>  -->
+    <!-- <node pkg="rviz" type="rviz" name="show_rviz" args="-d $(find mapp_bot_pkg)/rviz/actualmap.rviz"/>  -->
+
+    
+      <!-- <node name="controller_spawner" pkg="controller_manager" type="spawner" respawn="false" output="screen"
+        args="
+            /mobile_robot/joints_update
+            /mobile_robot/mobile_base_controller" >
+      </node>
+       -->
+
+    <node name="teleop" pkg="teleop_twist_keyboard" type="teleop_twist_keyboard.py">
+		<remap from="/cmd_vel" to="/mobile_robot/mobile_base_controller/cmd_vel"/>
+    </node>
+    
+</launch>
